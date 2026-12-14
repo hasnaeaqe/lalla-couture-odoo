@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ajout du tarif de façon dans la fiche article -->
+    <record id="product_template_form_facon" model="ir.ui.view">
+        <field name="name">product.template.form.facon</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <group name="group_standard_price" position="inside">
+                <field name="is_modele_couture"/>
+                <field name="tarif_facon" invisible="not is_modele_couture"/>
+            </group>
+        </field>
+    </record>
+
+    <!-- Liste des modèles de couture -->
+    <record id="product_template_list_facon" model="ir.ui.view">
+        <field name="name">product.template.list.facon</field>
+        <field name="model">product.template</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Modèles de couture">
+                <field name="default_code"/>
+                <field name="name"/>
+                <field name="tarif_facon"/>
+                <field name="list_price"/>
+                <field name="qty_available"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_modeles_couture" model="ir.actions.act_window">
+        <field name="name">Modèles et tarifs</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_modele_couture', '=', True)]</field>
+        <field name="context">{'default_is_modele_couture': True, 'default_is_storable': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('product_template_list_facon')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer un modèle de couture</p>
+            <p>Caftans, takchitas, djellabas... avec leur tarif de façon par pièce.</p>
+        </field>
+    </record>
+</odoo>

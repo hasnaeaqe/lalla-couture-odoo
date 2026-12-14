@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== FORMULAIRE ===================== -->
+    <record id="view_bon_facon_form" model="ir.ui.view">
+        <field name="name">couture.bon.facon.form</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <form string="Bon de façon">
+                <header>
+                    <button name="action_confirmer" type="object" string="Confirmer" class="btn-primary"
+                            invisible="state != 'brouillon'" groups="lalla_couture_facon.group_facon_atelier"/>
+                    <button name="action_nouveau_retour" type="object" string="Enregistrer un retour" class="btn-primary"
+                            invisible="state not in ('confirme', 'en_cours')" groups="lalla_couture_facon.group_facon_qualite"/>
+                    <button name="action_creer_facture" type="object" string="Générer la facture" class="btn-primary"
+                            invisible="state != 'termine'" groups="lalla_couture_facon.group_facon_comptable"/>
+                    <button name="action_annuler" type="object" string="Annuler"
+                            invisible="state not in ('brouillon', 'confirme')" groups="lalla_couture_facon.group_facon_atelier"
+                            confirm="Voulez-vous vraiment annuler ce bon de façon ?"/>
+                    <button name="action_remettre_brouillon" type="object" string="Remettre en brouillon"
+                            invisible="state != 'annule'" groups="lalla_couture_facon.group_facon_atelier"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,confirme,en_cours,termine,facture"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_retours" type="object" class="oe_stat_button" icon="fa-undo"
+                                invisible="retour_count == 0">
+                            <field name="retour_count" widget="statinfo" string="Retours"/>
+                        </button>
+                        <button name="action_view_pickings" type="object" class="oe_stat_button" icon="fa-truck"
+                                invisible="picking_count == 0" groups="stock.group_stock_user">
+                            <field name="picking_count" widget="statinfo" string="Réceptions"/>
+                        </button>
+                        <button name="action_view_facture" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not facture_id" groups="account.group_account_invoice">
+                            <span class="o_stat_text">Facture</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="En retard" bg_color="text-bg-danger" invisible="not en_retard"/>
+                    <widget name="web_ribbon" title="Annulé" bg_color="text-bg-secondary" invisible="state != 'annule'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Affectation">
+                            <field name="couturiere_id" readonly="state != 'brouillon'"
+                                   context="{'default_is_couturiere': True, 'default_supplier_rank': 1}"/>
+                            <field name="user_id" readonly="state not in ('brouillon', 'confirme')"/>
+                            <field name="avance" readonly="state != 'brouillon'"/>
+                        </group>
+                        <group string="Délais">
+                            <field name="date_confie" readonly="state != 'brouillon'"/>
+                            <field name="date_prevue" readonly="state not in ('brouillon', 'confirme', 'en_cours')"/>
+                            <field name="en_retard" invisible="1"/>
+                            <field name="facture_id" invisible="not facture_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Modèles confiés" name="lignes">
+                            <field name="line_ids" readonly="state != 'brouillon'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" context="{'default_is_modele_couture': True}"/>
+                                    <field name="qty_confiee" sum="Total"/>
+                                    <field name="tarif"/>
+                                    <field name="qty_conforme" sum="Total"/>
+                                    <field name="qty_defectueuse" sum="Total"/>
+                                    <field name="qty_restante" sum="Total"
+                                           decoration-danger="qty_restante > 0" decoration-success="qty_restante == 0"/>
+                                    <field name="sous_total" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="montant_prevu"/>
+                                <field name="montant_conforme"/>
+                                <field name="avance" string="Avance déduite"/>
+                                <field name="montant_net" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Retours" name="retours">
+                            <field name="retour_ids" readonly="1">
+                                <list decoration-muted="state == 'brouillon'">
+                                    <field name="name"/>
+                                    <field name="date_retour"/>
+                                    <field name="product_id"/>
+                                    <field name="qty_conforme" sum="Total"/>
+                                    <field name="qty_defectueuse" sum="Total"/>
+                                    <field name="motif_defaut"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'valide'" decoration-info="state == 'brouillon'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Qualité" name="qualite">
+                            <group>
+                                <group>
+                                    <field name="qty_confiee_total"/>
+                                    <field name="qty_conforme_total"/>
+                                    <field name="qty_defectueuse_total"/>
+                                    <field name="qty_restante_total"/>
+                                </group>
+                                <group>
+                                    <field name="taux_defaut" widget="progressbar"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Remarques" name="notes">
+                            <field name="note" placeholder="Instructions pour la couturière..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== LISTE ===================== -->
+    <record id="view_bon_facon_list" model="ir.ui.view">
+        <field name="name">couture.bon.facon.list</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <list string="Bons de façon" decoration-danger="en_retard" decoration-muted="state == 'annule'">
+                <field name="name"/>
+                <field name="couturiere_id"/>
+                <field name="date_confie"/>
+                <field name="date_prevue"/>
+                <field name="qty_confiee_total" sum="Total"/>
+                <field name="qty_restante_total" sum="Total"/>
+                <field name="taux_defaut" optional="show"/>
+                <field name="montant_net" sum="Total"/>
+                <field name="en_retard" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('brouillon', 'confirme')"
+                       decoration-warning="state == 'en_cours'"
+                       decoration-success="state in ('termine', 'facture')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== KANBAN ===================== -->
+    <record id="view_bon_facon_kanban" model="ir.ui.view">
+        <field name="name">couture.bon.facon.kanban</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" group_create="false" group_delete="false"
+                    records_draggable="false">
+                <field name="en_retard"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <span t-if="record.en_retard.raw_value" class="badge text-bg-danger">En retard</span>
+                        </div>
+                        <field name="couturiere_id"/>
+                        <div class="text-muted">
+                            Retour prévu : <field name="date_prevue"/>
+                        </div>
+                        <footer class="pt-1">
+                            <span><field name="qty_restante_total"/> / <field name="qty_confiee_total"/> pièces restantes</span>
+                            <field name="montant_net" class="ms-auto fw-bold"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== CALENDRIER ===================== -->
+    <record id="view_bon_facon_calendar" model="ir.ui.view">
+        <field name="name">couture.bon.facon.calendar</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <calendar string="Retours prévus" date_start="date_prevue" color="couturiere_id" mode="month" quick_create="0">
+                <field name="couturiere_id" filters="1"/>
+                <field name="qty_restante_total"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ===================== RECHERCHE ===================== -->
+    <record id="view_bon_facon_search" model="ir.ui.view">
+        <field name="name">couture.bon.facon.search</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un bon de façon">
+                <field name="name"/>
+                <field name="couturiere_id"/>
+                <field name="line_ids" string="Modèle" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="filter_en_retard" string="En retard" domain="[('en_retard', '=', True)]"/>
+                <separator/>
+                <filter name="filter_brouillon" string="Brouillon" domain="[('state', '=', 'brouillon')]"/>
+                <filter name="filter_actifs" string="Chez les couturières" domain="[('state', 'in', ('confirme', 'en_cours'))]"/>
+                <filter name="filter_a_facturer" string="À facturer" domain="[('state', '=', 'termine')]"/>
+                <filter name="filter_facture" string="Facturés" domain="[('state', '=', 'facture')]"/>
+                <separator/>
+                <filter name="filter_date_confie" string="Date de remise" date="date_confie"/>
+                <group>
+                    <filter name="group_couturiere" string="Couturière" context="{'group_by': 'couturiere_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_mois" string="Mois de remise" context="{'group_by': 'date_confie:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===================== ACTION ===================== -->
+    <record id="action_bon_facon" model="ir.actions.act_window">
+        <field name="name">Bons de façon</field>
+        <field name="res_model">couture.bon.facon</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="search_view_id" ref="view_bon_facon_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer un bon de façon</p>
+            <p>Confiez des pièces coupées à une couturière et suivez les retours.</p>
+        </field>
+    </record>
+</odoo>

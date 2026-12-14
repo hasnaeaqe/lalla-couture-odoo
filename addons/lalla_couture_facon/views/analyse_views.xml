@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Analyse de la qualité (sur les retours validés) ===== -->
+    <record id="view_retour_pivot" model="ir.ui.view">
+        <field name="name">couture.retour.pivot</field>
+        <field name="model">couture.retour</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse de la qualité" sample="1">
+                <field name="couturiere_id" type="row"/>
+                <field name="date_retour" interval="month" type="col"/>
+                <field name="qty_conforme" type="measure"/>
+                <field name="qty_defectueuse" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_retour_graph" model="ir.ui.view">
+        <field name="name">couture.retour.graph</field>
+        <field name="model">couture.retour</field>
+        <field name="arch" type="xml">
+            <graph string="Production par couturière" type="bar" sample="1">
+                <field name="couturiere_id"/>
+                <field name="qty_conforme" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_analyse_qualite" model="ir.actions.act_window">
+        <field name="name">Production et qualité</field>
+        <field name="res_model">couture.retour</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('state', '=', 'valide')]</field>
+        <field name="search_view_id" ref="view_retour_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_retour_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_retour_pivot')})]"/>
+    </record>
+
+    <!-- ===== Analyse des bons (taux de défaut, coûts, retards) ===== -->
+    <record id="view_bon_facon_pivot" model="ir.ui.view">
+        <field name="name">couture.bon.facon.pivot</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <pivot string="Performance des couturières" sample="1">
+                <field name="couturiere_id" type="row"/>
+                <field name="qty_confiee_total" type="measure"/>
+                <field name="qty_conforme_total" type="measure"/>
+                <field name="qty_defectueuse_total" type="measure"/>
+                <field name="taux_defaut" type="measure"/>
+                <field name="montant_conforme" type="measure"/>
+                <field name="avance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_bon_facon_graph" model="ir.ui.view">
+        <field name="name">couture.bon.facon.graph</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="arch" type="xml">
+            <graph string="Taux de défaut moyen par couturière" type="bar" sample="1">
+                <field name="couturiere_id"/>
+                <field name="taux_defaut" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_analyse_performance" model="ir.actions.act_window">
+        <field name="name">Performance des couturières</field>
+        <field name="res_model">couture.bon.facon</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', 'not in', ('brouillon', 'annule'))]</field>
+        <field name="search_view_id" ref="view_bon_facon_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_bon_facon_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_bon_facon_graph')})]"/>
+    </record>
+</odoo>

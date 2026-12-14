@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_retour_form" model="ir.ui.view">
+        <field name="name">couture.retour.form</field>
+        <field name="model">couture.retour</field>
+        <field name="arch" type="xml">
+            <form string="Retour et contrôle qualité">
+                <header>
+                    <button name="action_valider" type="object" string="Valider le contrôle" class="btn-primary"
+                            invisible="state != 'brouillon'" groups="lalla_couture_facon.group_facon_qualite"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Retour">
+                            <field name="bon_id" readonly="state != 'brouillon'" options="{'no_create': True}"/>
+                            <field name="couturiere_id"/>
+                            <field name="line_id" readonly="state != 'brouillon'" options="{'no_create': True}"/>
+                            <field name="date_retour" readonly="state != 'brouillon'"/>
+                            <field name="user_id" readonly="state != 'brouillon'"/>
+                        </group>
+                        <group string="Contrôle qualité">
+                            <field name="qty_conforme" readonly="state != 'brouillon'"/>
+                            <field name="qty_defectueuse" readonly="state != 'brouillon'"/>
+                            <field name="qty_retournee"/>
+                            <field name="motif_defaut" readonly="state != 'brouillon'"
+                                   invisible="qty_defectueuse == 0" required="qty_defectueuse > 0"/>
+                            <field name="montant_conforme"/>
+                            <field name="picking_id" invisible="not picking_id" groups="stock.group_stock_user"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_retour_list" model="ir.ui.view">
+        <field name="name">couture.retour.list</field>
+        <field name="model">couture.retour</field>
+        <field name="arch" type="xml">
+            <list string="Retours" decoration-muted="state == 'brouillon'">
+                <field name="name"/>
+                <field name="date_retour"/>
+                <field name="bon_id"/>
+                <field name="couturiere_id"/>
+                <field name="product_id"/>
+                <field name="qty_conforme" sum="Total"/>
+                <field name="qty_defectueuse" sum="Total"/>
+                <field name="motif_defaut" optional="show"/>
+                <field name="montant_conforme" sum="Total" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'valide'" decoration-info="state == 'brouillon'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_retour_search" model="ir.ui.view">
+        <field name="name">couture.retour.search</field>
+        <field name="model">couture.retour</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un retour">
+                <field name="name"/>
+                <field name="bon_id"/>
+                <field name="couturiere_id"/>
+                <field name="product_id"/>
+                <filter name="filter_brouillon" string="À valider" domain="[('state', '=', 'brouillon')]"/>
+                <filter name="filter_valide" string="Validés" domain="[('state', '=', 'valide')]"/>
+                <separator/>
+                <filter name="filter_defauts" string="Avec défauts" domain="[('qty_defectueuse', '>', 0)]"/>
+                <filter name="filter_date" string="Date de retour" date="date_retour"/>
+                <group>
+                    <filter name="group_couturiere" string="Couturière" context="{'group_by': 'couturiere_id'}"/>
+                    <filter name="group_modele" string="Modèle" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_mois" string="Mois" context="{'group_by': 'date_retour:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_retour" model="ir.actions.act_window">
+        <field name="name">Retours et contrôle qualité</field>
+        <field name="res_model">couture.retour</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_retour_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enregistrer un retour</p>
+            <p>Saisissez les pièces conformes et défectueuses rendues par la couturière.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_facon_root" name="Façonnage" sequence="45"
+              web_icon="lalla_couture_facon,static/description/icon.png"
+              groups="group_facon_qualite,group_facon_comptable"/>
+
+    <!-- Opérations -->
+    <menuitem id="menu_facon_operations" name="Opérations" parent="menu_facon_root" sequence="10"/>
+    <menuitem id="menu_bon_facon" name="Bons de façon" parent="menu_facon_operations"
+              action="action_bon_facon" sequence="10"/>
+    <menuitem id="menu_retour" name="Retours et contrôle qualité" parent="menu_facon_operations"
+              action="action_retour" sequence="20"/>
+
+    <!-- Analyse -->
+    <menuitem id="menu_facon_analyse" name="Analyse" parent="menu_facon_root" sequence="20"/>
+    <menuitem id="menu_analyse_qualite" name="Production et qualité" parent="menu_facon_analyse"
+              action="action_analyse_qualite" sequence="10"/>
+    <menuitem id="menu_analyse_performance" name="Performance des couturières" parent="menu_facon_analyse"
+              action="action_analyse_performance" sequence="20"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_facon_config" name="Configuration" parent="menu_facon_root" sequence="90"
+              groups="group_facon_atelier"/>
+    <menuitem id="menu_couturieres" name="Couturières" parent="menu_facon_config"
+              action="action_couturieres" sequence="10"/>
+    <menuitem id="menu_modeles" name="Modèles et tarifs" parent="menu_facon_config"
+              action="action_modeles_couture" sequence="20"/>
+</odoo>

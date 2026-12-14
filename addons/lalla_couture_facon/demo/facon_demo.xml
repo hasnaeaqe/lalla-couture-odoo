@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== Couturières ===================== -->
+    <record id="couturiere_fatima" model="res.partner">
+        <field name="name">Fatima Zahra El Idrissi</field>
+        <field name="is_couturiere" eval="True"/>
+        <field name="supplier_rank">1</field>
+        <field name="city">Khouribga</field>
+        <field name="phone">+212 6 11 22 33 44</field>
+    </record>
+    <record id="couturiere_khadija" model="res.partner">
+        <field name="name">Khadija Bennani</field>
+        <field name="is_couturiere" eval="True"/>
+        <field name="supplier_rank">1</field>
+        <field name="city">Oued Zem</field>
+        <field name="phone">+212 6 55 66 77 88</field>
+    </record>
+    <record id="couturiere_aicha" model="res.partner">
+        <field name="name">Aicha Ouali</field>
+        <field name="is_couturiere" eval="True"/>
+        <field name="supplier_rank">1</field>
+        <field name="city">Khouribga</field>
+        <field name="phone">+212 6 99 88 77 66</field>
+    </record>
+
+    <!-- ===================== Modèles ===================== -->
+    <record id="modele_caftan" model="product.product">
+        <field name="name">Caftan brodé</field>
+        <field name="default_code">CAF-01</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="is_modele_couture" eval="True"/>
+        <field name="tarif_facon">150</field>
+        <field name="list_price">1200</field>
+    </record>
+    <record id="modele_takchita" model="product.product">
+        <field name="name">Takchita deux pièces</field>
+        <field name="default_code">TAK-01</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="is_modele_couture" eval="True"/>
+        <field name="tarif_facon">250</field>
+        <field name="list_price">2500</field>
+    </record>
+    <record id="modele_djellaba" model="product.product">
+        <field name="name">Djellaba femme</field>
+        <field name="default_code">DJE-01</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="is_modele_couture" eval="True"/>
+        <field name="tarif_facon">90</field>
+        <field name="list_price">650</field>
+    </record>
+
+    <!-- ===================== Bon 1 : terminé (prêt à facturer) ===================== -->
+    <record id="bon_1" model="couture.bon.facon">
+        <field name="couturiere_id" ref="couturiere_fatima"/>
+        <field name="date_confie" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="date_prevue" eval="(DateTime.today() - relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="avance">300</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="line_ids" eval="[
+            (0, 0, {'product_id': ref('modele_caftan'), 'qty_confiee': 10}),
+            (0, 0, {'product_id': ref('modele_djellaba'), 'qty_confiee': 6}),
+        ]"/>
+    </record>
+    <function model="couture.bon.facon" name="action_confirmer" eval="[[ref('bon_1')]]"/>
+
+    <record id="retour_1a" model="couture.retour">
+        <field name="bon_id" ref="bon_1"/>
+        <field name="line_id" model="couture.bon.facon.line"
+               eval="obj().search([('bon_id', '=', ref('bon_1')), ('product_id', '=', ref('modele_caftan'))], limit=1).id"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_retour" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d')"/>
+        <field name="qty_conforme">6</field>
+        <field name="qty_defectueuse">1</field>
+        <field name="motif_defaut">Broderie mal finie</field>
+    </record>
+    <function model="couture.retour" name="action_valider" eval="[[ref('retour_1a')]]"/>
+
+    <record id="retour_1b" model="couture.retour">
+        <field name="bon_id" ref="bon_1"/>
+        <field name="line_id" model="couture.bon.facon.line"
+               eval="obj().search([('bon_id', '=', ref('bon_1')), ('product_id', '=', ref('modele_caftan'))], limit=1).id"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_retour" eval="(DateTime.today() - relativedelta(days=12)).strftime('%Y-%m-%d')"/>
+        <field name="qty_conforme">3</field>
+        <field name="qty_defectueuse">0</field>
+    </record>
+    <function model="couture.retour" name="action_valider" eval="[[ref('retour_1b')]]"/>
+
+    <record id="retour_1c" model="couture.retour">
+        <field name="bon_id" ref="bon_1"/>
+        <field name="line_id" model="couture.bon.facon.line"
+               eval="obj().search([('bon_id', '=', ref('bon_1')), ('product_id', '=', ref('modele_djellaba'))], limit=1).id"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_retour" eval="(DateTime.today() - relativedelta(days=11)).strftime('%Y-%m-%d')"/>
+        <field name="qty_conforme">6</field>
+        <field name="qty_defectueuse">0</field>
+    </record>
+    <function model="couture.retour" name="action_valider" eval="[[ref('retour_1c')]]"/>
+
+    <!-- ===================== Bon 2 : en cours et en retard ===================== -->
+    <record id="bon_2" model="couture.bon.facon">
+        <field name="couturiere_id" ref="couturiere_khadija"/>
+        <field name="date_confie" eval="(DateTime.today() - relativedelta(days=20)).strftime('%Y-%m-%d')"/>
+        <field name="date_prevue" eval="(DateTime.today() - relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="avance">500</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="line_ids" eval="[
+            (0, 0, {'product_id': ref('modele_takchita'), 'qty_confiee': 8}),
+        ]"/>
+    </record>
+    <function model="couture.bon.facon" name="action_confirmer" eval="[[ref('bon_2')]]"/>
+
+    <record id="retour_2a" model="couture.retour">
+        <field name="bon_id" ref="bon_2"/>
+        <field name="line_id" model="couture.bon.facon.line"
+               eval="obj().search([('bon_id', '=', ref('bon_2'))], limit=1).id"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="date_retour" eval="(DateTime.today() - relativedelta(days=7)).strftime('%Y-%m-%d')"/>
+        <field name="qty_conforme">3</field>
+        <field name="qty_defectueuse">2</field>
+        <field name="motif_defaut">Coutures irrégulières</field>
+    </record>
+    <function model="couture.retour" name="action_valider" eval="[[ref('retour_2a')]]"/>
+
+    <!-- ===================== Bon 3 : confirmé, dans les délais ===================== -->
+    <record id="bon_3" model="couture.bon.facon">
+        <field name="couturiere_id" ref="couturiere_aicha"/>
+        <field name="date_confie" eval="(DateTime.today() - relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="date_prevue" eval="(DateTime.today() + relativedelta(days=12)).strftime('%Y-%m-%d')"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="line_ids" eval="[
+            (0, 0, {'product_id': ref('modele_djellaba'), 'qty_confiee': 12}),
+            (0, 0, {'product_id': ref('modele_caftan'), 'qty_confiee': 4}),
+        ]"/>
+    </record>
+    <function model="couture.bon.facon" name="action_confirmer" eval="[[ref('bon_3')]]"/>
+
+    <!-- ===================== Bon 4 : brouillon ===================== -->
+    <record id="bon_4" model="couture.bon.facon">
+        <field name="couturiere_id" ref="couturiere_fatima"/>
+        <field name="date_prevue" eval="(DateTime.today() + relativedelta(days=20)).strftime('%Y-%m-%d')"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="line_ids" eval="[
+            (0, 0, {'product_id': ref('modele_takchita'), 'qty_confiee': 5}),
+        ]"/>
+        <field name="note">Tissu velours bordeaux, finitions sfifa dorée.</field>
+    </record>
+</odoo>

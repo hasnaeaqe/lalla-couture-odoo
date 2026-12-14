@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bon_qualite,bon.facon qualite,model_couture_bon_facon,group_facon_qualite,1,0,0,0
+access_bon_atelier,bon.facon atelier,model_couture_bon_facon,group_facon_atelier,1,1,1,0
+access_bon_comptable,bon.facon comptable,model_couture_bon_facon,group_facon_comptable,1,1,0,0
+access_bon_admin,bon.facon admin,model_couture_bon_facon,group_facon_admin,1,1,1,1
+access_line_qualite,bon.facon.line qualite,model_couture_bon_facon_line,group_facon_qualite,1,0,0,0
+access_line_atelier,bon.facon.line atelier,model_couture_bon_facon_line,group_facon_atelier,1,1,1,1
+access_line_comptable,bon.facon.line comptable,model_couture_bon_facon_line,group_facon_comptable,1,0,0,0
+access_retour_qualite,retour qualite,model_couture_retour,group_facon_qualite,1,1,1,1
+access_retour_comptable,retour comptable,model_couture_retour,group_facon_comptable,1,0,0,0

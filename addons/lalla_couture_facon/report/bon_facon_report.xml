@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bon_facon" model="ir.actions.report">
+        <field name="name">Bon de façon (PDF)</field>
+        <field name="model">couture.bon.facon</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">lalla_couture_facon.report_bon_facon</field>
+        <field name="report_file">lalla_couture_facon.report_bon_facon</field>
+        <field name="print_report_name">'Bon de façon - %s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_couture_bon_facon"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_bon_facon_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Bon de façon <span t-field="o.name"/></h2>
+
+                <div class="row mt-4 mb-4">
+                    <div class="col-6">
+                        <strong>Couturière :</strong><br/>
+                        <div t-field="o.couturiere_id"
+                             t-options="{'widget': 'contact', 'fields': ['name', 'address', 'phone'], 'no_marker': True}"/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Date de remise :</strong> <span t-field="o.date_confie"/><br/>
+                        <strong>Retour prévu le :</strong> <span t-field="o.date_prevue"/><br/>
+                        <strong>Responsable :</strong> <span t-field="o.user_id"/><br/>
+                        <strong>État :</strong> <span t-field="o.state"/>
+                    </div>
+                </div>
+
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Modèle</th>
+                            <th class="text-end">Confiées</th>
+                            <th class="text-end">Conformes</th>
+                            <th class="text-end">Défectueuses</th>
+                            <th class="text-end">Restantes</th>
+                            <th class="text-end">Tarif</th>
+                            <th class="text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><span t-field="line.product_id"/></td>
+                            <td class="text-end"><span t-field="line.qty_confiee"/></td>
+                            <td class="text-end"><span t-field="line.qty_conforme"/></td>
+                            <td class="text-end"><span t-field="line.qty_defectueuse"/></td>
+                            <td class="text-end"><span t-field="line.qty_restante"/></td>
+                            <td class="text-end"><span t-field="line.tarif"/></td>
+                            <td class="text-end"><span t-field="line.sous_total"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="row justify-content-end">
+                    <div class="col-5">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Montant prévu</td>
+                                <td class="text-end"><span t-field="o.montant_prevu"/></td>
+                            </tr>
+                            <tr>
+                                <td>Montant des pièces conformes</td>
+                                <td class="text-end"><span t-field="o.montant_conforme"/></td>
+                            </tr>
+                            <tr>
+                                <td>Avance versée</td>
+                                <td class="text-end">- <span t-field="o.avance"/></td>
+                            </tr>
+                            <tr class="border-top border-dark">
+                                <td><strong>Montant net à payer</strong></td>
+                                <td class="text-end"><strong><span t-field="o.montant_net"/></strong></td>
+                            </tr>
+                            <tr>
+                                <td>Taux de défaut</td>
+                                <td class="text-end"><span t-out="round(o.taux_defaut, 1)"/> %</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div t-if="o.note" class="mt-3">
+                    <strong>Remarques :</strong>
+                    <p t-field="o.note"/>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-6 text-center">
+                        <strong>Signature du responsable</strong>
+                        <div style="height: 80px;"/>
+                    </div>
+                    <div class="col-6 text-center">
+                        <strong>Signature de la couturière</strong>
+                        <div style="height: 80px;"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_bon_facon">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="lalla_couture_facon.report_bon_facon_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_form_couturiere" model="ir.ui.view">
+        <field name="name">res.partner.form.couturiere</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_bons_facon" type="object" class="oe_stat_button"
+                        icon="fa-scissors" invisible="not is_couturiere"
+                        groups="lalla_couture_facon.group_facon_qualite,lalla_couture_facon.group_facon_comptable">
+                    <field name="bon_facon_count" widget="statinfo" string="Bons de façon"/>
+                </button>
+            </div>
+            <field name="category_id" position="after">
+                <field name="is_couturiere"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_couturieres" model="ir.actions.act_window">
+        <field name="name">Couturières</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_couturiere', '=', True)]</field>
+        <field name="context">{'default_is_couturiere': True, 'default_supplier_rank': 1, 'default_is_company': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajouter une couturière</p>
+            <p>Les couturières sont enregistrées comme contacts fournisseurs.</p>
+        </field>
+    </record>
+</odoo>
